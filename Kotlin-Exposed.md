@@ -40,12 +40,13 @@ transaction {
 }
 ```
 
-
 ## DSL Api
+The DSL (Domain Specific Language) API of Exposed, is similar to actual SQL statements with type safety that Kotlin offers.
 
 https://github.com/JetBrains/Exposed/wiki/DSL
 
 ## DAO Api
+The DAO (Data Access Object) API of Exposed, is similar to ORM frameworks like Hibernate with a Kotlin-specific API.
 
 https://github.com/JetBrains/Exposed/wiki/DAO
 
