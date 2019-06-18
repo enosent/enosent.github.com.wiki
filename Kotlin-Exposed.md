@@ -1,0 +1,68 @@
+# kotlin Exposed
+
+https://github.com/JetBrains/Exposed
+
+Exposed is a prototype for a lightweight SQL library written over JDBC driver for Kotlin language.
+
+It does have two layers of database access: 
+- DSL Api ( typesafe SQL wrapping DSL )
+- DAO Api ( lightweight data access objects )
+
+## DataBase and DataSource
+### 지원 Database
+
+- PostgreSQL
+- MySQL
+- Oracle
+- SQLite
+- H2
+- SQL Server
+
+### Connection 설정 및 기본 문법
+
+- Connection
+
+```
+object DbSettings {
+   val db by lazy { 
+       Database.connect(...)
+   }
+}
+```
+
+- SQL statements 구문은 transaction 안에 구현
+
+```
+transaction {
+    addLogger(StdOutSqlLogger) // DB 호출 로그
+
+    // Statements here
+}
+```
+
+
+## DSL Api
+
+https://github.com/JetBrains/Exposed/wiki/DSL
+
+## DAO Api
+
+https://github.com/JetBrains/Exposed/wiki/DAO
+
+## Native Query
+
+```
+fun <T:Any> String.execAndMap(transform : (ResultSet) -> T) : List<T> {
+     val result = arrayListOf<T>()
+     TransactionManager.current().exec(this) { rs ->
+          while (rs.next()) {
+               result += transform(rs)
+          }
+     }
+     return result
+}
+
+"select u.name, c.name from user u inner join city c where blah blah".execAndMap { rs ->
+    rs.getString("u.name") to rs.getString("c.name") 
+}
+```
