@@ -67,3 +67,18 @@ fun <T:Any> String.execAndMap(transform : (ResultSet) -> T) : List<T> {
     rs.getString("u.name") to rs.getString("c.name") 
 }
 ```
+
+## Transaction
+TRANSACTION_REPEATABLE_READ: The default setting for Exposed transactions
+
+```
+transaction (Connection.TRANSACTION_SERIALIZABLE, 2) {
+    // DSL/DAO operations go here
+}
+```
+
+```
+/ Your connection properties here
+Database.connect("jdbc:sqlite:my.db", "org.sqlite.JDBC")
+TransactionManager.manager.defaultIsolationLevel = Connection.TRANSACTION_SERIALIZABLE // Or Connection.TRANSACTION_READ_UNCOMMITTED
+```
