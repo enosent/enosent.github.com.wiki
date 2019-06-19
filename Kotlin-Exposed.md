@@ -82,3 +82,26 @@ transaction (Connection.TRANSACTION_SERIALIZABLE, 2) {
 Database.connect("jdbc:sqlite:my.db", "org.sqlite.JDBC")
 TransactionManager.manager.defaultIsolationLevel = Connection.TRANSACTION_SERIALIZABLE // Or Connection.TRANSACTION_READ_UNCOMMITTED
 ```
+
+### Coroutines
+```
+runBlocking {
+    transaction {    
+        SchemaUtils.create(FooTable) // Table will be created on a current thread
+    
+        suspendedTransaction {
+            FooTable.insert { it[id] = 1 } // This insert will be also executed on a current thread 
+    
+            launch(Dispatchers.Default) {
+                suspendedTransaction {
+                    val id = FooTable.select { FooTable.id eq 1 }.single()()[FooTable.id] // This select will be executed on some thread from Default dispatcher using the same transaction
+                }
+            }
+        }
+    
+        val result = suspendedTransaction(Dispatchers.IO) {
+            FooTable.select { FooTable.id eq 1 }.single()[H2Tests.Testing.id] // This select will be executed on some thread from IO dispatcher using the same transaction
+        }
+    }
+}
+```
